@@ -1,0 +1,7 @@
+{
+  "name": "ionic-sonic-client",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

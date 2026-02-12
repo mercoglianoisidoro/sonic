@@ -1,0 +1,195 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>talk</ion-title>
+    <ion-buttons slot="end">
+      <ion-icon [name]="isConnected ? 'checkmark-circle' : 'close-circle'" [color]="isConnected ? 'success' : 'danger'"
+        size="large">
+      </ion-icon>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">talk</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-grid class="main-grid">
+    <ion-row class="full-height">
+      <!-- <ion-row class=""> -->
+      <!-- Left Column: Controls & Logs -->
+      <ion-col size="12" sizeMd="3" class="left-column">
+        <!-- Status Card -->
+        <ion-row>
+          <ion-col>
+            <ion-card [class]="'status-card ' + statusClass" #statusCard>
+              <ion-card-content class="ion-text-center">
+                <div [class]="'status-content connection-' + statusClass">
+                  <span>{{ statusText }}</span>
+                  <ion-badge *ngIf="isAssistantSpeaking" color="primary" class="speaking-badge">
+                    <ion-icon name="volume-high"></ion-icon>
+                    Speaking
+                  </ion-badge>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <!-- Session Info -->
+        <ion-row *ngIf="showSessionInfo">
+          <ion-col>
+            <div class="ion-text-center ion-padding-vertical">Session ID: <span>{{ sessionId }}</span></div>
+          </ion-col>
+        </ion-row>
+
+        <!-- Reconnection Status -->
+        <ion-row *ngIf="isReconnecting">
+          <ion-col>
+            <ion-card color="warning">
+              <ion-card-content class="ion-text-center">
+                <ion-spinner name="crescent"></ion-spinner>
+                <div class="ion-margin-top">
+                  Reconnecting... ({{ reconnectionAttempt }}/{{ maxReconnectionAttempts }})
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+
+        <!-- Configuration Selector -->
+        <ion-row>
+          <ion-col>
+            <ion-select [(ngModel)]="selectedConfig" (ionChange)="onConfigChange($event)" [disabled]="startDisabled"
+              interface="popover" placeholder="Select Configuration" label="Configuration" labelPlacement="stacked">
+              @for (config of availableConfigs; track config) {
+              <ion-select-option [value]="config">{{ config }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-col>
+        </ion-row>
+
+        <!-- Settings Section -->
+        <ion-row class="ion-margin-top">
+          <ion-col>
+            <div class="section-header">Settings</div>
+          </ion-col>
+        </ion-row>
+
+        <!-- Speculative Speeches Toggle -->
+        <ion-row>
+          <ion-col>
+            <ion-item lines="none" class="settings-item">
+              <ion-checkbox [(ngModel)]="showSpeculative" (ionChange)="onShowSpeculativeChange($event)"
+                labelPlacement="end" justify="start">
+                <ion-label>Show Speculative Speeches</ion-label>
+              </ion-checkbox>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+
+        <!-- Control Buttons -->
+        <ion-row>
+          <ion-col>
+            <ion-button expand="block" color="primary" [disabled]="startDisabled" (click)="startConversation()">
+              <ion-spinner *ngIf="isInitializing" name="crescent"></ion-spinner>
+              <span *ngIf="!isInitializing">Start Conversation</span>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col>
+            <ion-button expand="block" color="warning" [disabled]="pauseDisabled" (click)="togglePause()">{{ pauseText
+              }}</ion-button>
+          </ion-col>
+          <ion-col>
+            <ion-button expand="block" color="danger" [disabled]="stopDisabled"
+              (click)="stopConversation()">Stop</ion-button>
+          </ion-col>
+        </ion-row>
+
+        <!-- Logs Button -->
+        <ion-row>
+          <ion-col>
+            <ion-button expand="block" fill="outline" (click)="openLogsModal()">
+              View Logs
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+
+      <!-- Right Column: Transcript/Chat -->
+      <ion-col size="12" sizeMd="9" class="right-column">
+
+
+        <ion-content class="transcript-content" #transcriptContent>
+          <!-- <div class="ion-text-right ion-padding">Conversation</div> -->
+          <ion-toolbar>
+            <ion-title class="ion-text-right ">Conversation</ion-title>
+          </ion-toolbar>
+          <ion-list>
+            @for (msg of messages; track $index) {
+            <ion-item *ngIf="showSpeculative || msg.generationStage !== 'SPECULATIVE'" class="message-item" [ngClass]="{
+              'user': msg.type === 'user',
+              'assistant': msg.type === 'assistant',
+              'error': msg.type === 'error',
+              'interrupted': msg.isInterrupted,
+              'speculative': msg.generationStage === 'SPECULATIVE',
+              'final': msg.generationStage === 'FINAL'
+            }">
+              @if (msg.type === 'user') {
+              <ion-icon class="ion-margin-end" name="person"></ion-icon>
+              <ion-label class="ion-text-wrap user-message">{{ msg.text }}</ion-label>
+              } @else if (msg.type === 'error') {
+              <ion-icon class="ion-margin-end error-message" name="pulse-outline"></ion-icon>
+              <ion-label class="ion-text-wrap error-message">{{ msg.text }}</ion-label>
+              } @else {
+              <ion-icon class="ion-margin-end assistant-message" name="pulse-outline"></ion-icon>
+              <ion-label class="ion-text-wrap assistant-message">
+                @if (msg.generationStage === 'SPECULATIVE') {
+                <ion-badge color="primary" class="generation-badge">Live</ion-badge>
+                } @else if (msg.generationStage === 'FINAL') {
+                <ion-badge color="success" class="generation-badge">Final</ion-badge>
+                }
+                {{ msg.text }}
+              </ion-label>
+              }
+            </ion-item>
+            }
+          </ion-list>
+        </ion-content>
+
+
+
+
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-modal [isOpen]="isLogsModalOpen" (didDismiss)="isLogsModalOpen = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Session Logs</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="isLogsModalOpen = false" fill="clear">
+              <ion-icon slot="icon-only" name="close"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        @for (log of logs; track $index) {
+        <div class="log-entry" [class]="log.type">
+          [{{ log.timestamp }}] {{ log.text }}
+        </div>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>
