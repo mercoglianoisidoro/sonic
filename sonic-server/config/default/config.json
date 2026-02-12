@@ -1,0 +1,54 @@
+{
+  "aws": {
+    "profile": "sonic-app",
+    "region": "us-east-1"
+  },
+  "model": {
+    "modelId": "amazon.nova-2-sonic-v1:0",
+    "inferenceConfig": {
+      "maxTokens": 1024,
+      "temperature": 0.7,
+      "topP": 0.9
+    }
+  },
+  "audio": {
+    "input": {
+      "audioType": "SPEECH",
+      "encoding": "base64",
+      "mediaType": "audio/lpcm",
+      "sampleRateHertz": 16000,
+      "sampleSizeBits": 16,
+      "channelCount": 1
+    },
+    "output": {
+      "audioType": "SPEECH",
+      "encoding": "base64",
+      "mediaType": "audio/lpcm",
+      "sampleRateHertz": 24000,
+      "sampleSizeBits": 16,
+      "channelCount": 1,
+      "voiceId": "tiffany"
+    }
+  },
+  "timeouts": {
+    "request": 300000,
+    "session": 300000
+  },
+  "http2": {
+    "maxConcurrentStreams": 20
+  },
+  "queue": {
+    "maxSize": 200,
+    "chunksPerBatch": 5
+  },
+  "mcp": {
+    "servers": []
+  },
+  "tools": {
+    "builtin": ["datetime"],
+    "datetime": {
+      "timezone": "Europe/Paris",
+      "locale": "en-US"
+    }
+  }
+}

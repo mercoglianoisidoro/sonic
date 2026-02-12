@@ -1,0 +1,12 @@
+{
+  "aws": {
+    "profile": "sonic-app",
+    "region": "us-east-1"
+  },
+  "mcp": {
+    "servers": []
+  },
+  "tools": {
+    "builtin": ["datetime"]
+  }
+}

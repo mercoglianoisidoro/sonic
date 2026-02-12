@@ -1,0 +1,28 @@
+{
+  "aws": {
+    "profile": "sonic-app",
+    "region": "us-east-1"
+  },
+
+  "systemPromptFile": "./config/aws/system-prompt.md",
+
+  "mcp": {
+    "servers": [
+      {
+        "name": "aws-documentation",
+        "command": "uvx",
+        "args": ["awslabs.aws-documentation-mcp-server@latest"],
+        "env_from_os": true
+      },
+      {
+        "name": "fetch",
+        "command": "uvx",
+        "args": ["mcp-server-fetch"]
+      }
+    ]
+  },
+  "tools": {
+    "builtin": ["datetime"]
+  }
+}
+
