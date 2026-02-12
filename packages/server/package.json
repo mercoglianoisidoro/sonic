@@ -1,0 +1,36 @@
+{
+  "name": "@sonic/server",
+  "version": "1.0.0",
+  "description": "AWS Nova Sonic server integration",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "mocha",
+    "test:watch": "mocha --watch"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-agent-runtime": "^3.782",
+    "@aws-sdk/client-bedrock-runtime": "^3.785",
+    "@aws-sdk/credential-providers": "^3.782",
+    "@modelcontextprotocol/sdk": "^1.24.3",
+    "@smithy/node-http-handler": "^4.0.4",
+    "@smithy/types": "^4.1.0",
+    "@sonic/shared": "1.0.0",
+    "dotenv": "^16.3.1",
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.1",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.13.9",
+    "chai": "^6.2.1",
+    "mocha": "^11.7.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.3"
+  }
+}
