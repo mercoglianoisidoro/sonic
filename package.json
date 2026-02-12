@@ -1,0 +1,21 @@
+{
+  "name": "sonic-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "simple-example",
+    "ionic-sonic-client",
+    "sonic-server"
+  ],
+  "scripts": {
+    "build": "npm run build:packages && npm run build:examples",
+    "build:packages": "npm run build -w @sonic/shared && npm run build -w @sonic/client && npm run build -w @sonic/server",
+    "build:examples": "npm run build -w @sonic/simple-example",
+    "clean": "npm run clean --workspaces",
+    "install:all": "npm install"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
